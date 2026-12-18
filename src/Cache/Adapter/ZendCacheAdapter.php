@@ -3,7 +3,7 @@
 namespace Fei\Service\Connect\Client\Cache\Adapter;
 
 use Psr\SimpleCache\CacheInterface;
-use Zend\Cache\Storage\StorageInterface;
+use Laminas\Cache\Storage\StorageInterface;
 
 /**
  * Class ZendCacheAdapter
@@ -62,7 +62,7 @@ class ZendCacheAdapter implements CacheInterface
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
      */
-    public function get($key, $default = null)
+    public function get($key, $default = null): mixed
     {
         $item = $this->getStorage()->getItem($key);
 
@@ -83,7 +83,7 @@ class ZendCacheAdapter implements CacheInterface
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
      */
-    public function set($key, $value, $ttl = null)
+    public function set($key, $value, $ttl = null): bool
     {
         return $this->getStorage()->setItem($key, $value);
     }
@@ -98,7 +98,7 @@ class ZendCacheAdapter implements CacheInterface
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
      */
-    public function delete($key)
+    public function delete($key): bool
     {
         return $this->getStorage()->removeItem($key);
     }
@@ -109,7 +109,7 @@ class ZendCacheAdapter implements CacheInterface
      * @return bool True on success and false on failure.
      * @throws \Exception
      */
-    public function clear()
+    public function clear(): bool
     {
         throw new \Exception('Method not implemented');
     }
@@ -126,7 +126,7 @@ class ZendCacheAdapter implements CacheInterface
      *   MUST be thrown if $keys is neither an array nor a Traversable,
      *   or if any of the $keys are not a legal value.
      */
-    public function getMultiple($keys, $default = null)
+    public function getMultiple($keys, $default = null): iterable
     {
         $result = $this->getStorage()->getItems($keys);
 
@@ -153,7 +153,7 @@ class ZendCacheAdapter implements CacheInterface
      *   MUST be thrown if $values is neither an array nor a Traversable,
      *   or if any of the $values are not a legal value.
      */
-    public function setMultiple($values, $ttl = null)
+    public function setMultiple($values, $ttl = null): bool
     {
         return empty($this->getStorage()->setItems($values));
     }
@@ -169,7 +169,7 @@ class ZendCacheAdapter implements CacheInterface
      *   MUST be thrown if $keys is neither an array nor a Traversable,
      *   or if any of the $keys are not a legal value.
      */
-    public function deleteMultiple($keys)
+    public function deleteMultiple($keys): bool
     {
         return empty($this->getStorage()->removeItems($keys));
     }
@@ -189,7 +189,7 @@ class ZendCacheAdapter implements CacheInterface
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
      */
-    public function has($key)
+    public function has($key): bool
     {
         return $this->getStorage()->hasItem($key);
     }

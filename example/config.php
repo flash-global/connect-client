@@ -10,7 +10,7 @@ use Fei\Service\Connect\Client\Token;
 use Fei\Service\Connect\Common\Message\Exception\MessageException;
 use Fei\Service\Connect\Common\ProfileAssociation\Message\ResponseMessage;
 use Fei\Service\Connect\Common\ProfileAssociation\Message\UsernamePasswordMessage;
-use Zend\Cache\StorageFactory;
+use Laminas\Cache\Storage\Adapter\Filesystem;
 
 $config = (new Config())
     ->setEntityID('http://client.dev:8084')
@@ -37,6 +37,5 @@ $connect->handleRequest($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD'])->em
 
 $token = new Token([Token::OPTION_BASEURL => 'http://idp.dev:8080']);
 $token->setTransport(new BasicTransport());
-$token->setCache(new ZendCacheAdapter(StorageFactory::factory([
-    'adapter' => 'filesystem'
-])));
+// The filesystem adapter comes from the laminas/laminas-cache-storage-adapter-filesystem package
+$token->setCache(new ZendCacheAdapter(new Filesystem()));

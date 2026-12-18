@@ -32,7 +32,7 @@ class ConfigTest extends TestCase
         $this->assertEquals($config->getName(), 'NAME');
         $this->assertEquals($config->getPrivateKey(), 'ezfeergr');
         $this->assertEquals($config->getProfileAssociationPath(), '/profile-association.php');
-        $this->assertInternalType('object', $config->getProfileAssociationCallback());
+        $this->assertIsObject($config->getProfileAssociationCallback());
         $this->assertEquals(true, $config->hasProfileAssociationCallback());
     }
 

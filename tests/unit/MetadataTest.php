@@ -3,7 +3,7 @@
 namespace Test\Fei\Service\Connect\Client;
 
 use Fei\Service\Connect\Client\Metadata;
-use LightSaml\Model\Context\DeserializationContext;
+use LightSaml\Context\Model\DeserializationContext;
 use LightSaml\Model\Metadata\AssertionConsumerService;
 use LightSaml\Model\Metadata\EntityDescriptor;
 use LightSaml\Model\Metadata\IdpSsoDescriptor;
@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
  */
 class MetadataTest extends TestCase
 {
+    use \LegacyAttributeAssertions;
+
     public function testIdentityProviderAccessors()
     {
         $metadata = new Metadata();

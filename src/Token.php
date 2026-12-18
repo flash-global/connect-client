@@ -121,7 +121,7 @@ class Token extends AbstractApiClient
             if ($previous instanceof BadResponseException) {
                 $error = json_decode($previous->getResponse()->getBody(true), true);
 
-                throw new TokenException($error['error'], $error['code'], $previous);
+                throw new TokenException($error['error'] ?? '', $error['code'] ?? 0, $previous);
             }
 
             throw new TokenException($e->getMessage(), $e->getCode(), $e->getPrevious());
@@ -160,7 +160,7 @@ class Token extends AbstractApiClient
             if ($previous instanceof BadResponseException) {
                 $error = json_decode($previous->getResponse()->getBody(true), true);
 
-                throw new TokenException($error['error'], $error['code'], $previous);
+                throw new TokenException($error['error'] ?? '', $error['code'] ?? 0, $previous);
             }
 
             throw new TokenException($e->getMessage(), $e->getCode(), $e->getPrevious());
@@ -215,7 +215,7 @@ class Token extends AbstractApiClient
             if ($previous instanceof BadResponseException) {
                 $error = json_decode($previous->getResponse()->getBody(true), true);
 
-                throw new TokenException($error['error'], $error['code'], $previous);
+                throw new TokenException($error['error'] ?? '', $error['code'] ?? 0, $previous);
             }
 
             throw new TokenException($e->getMessage(), $e->getCode(), $e->getPrevious());

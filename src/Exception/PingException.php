@@ -4,7 +4,7 @@ namespace Fei\Service\Connect\Client\Exception;
 
 use Fei\Service\Connect\Common\Exception\ResponseExceptionInterface;
 use Fei\Service\Connect\Common\Message\Message;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 /**
  * Class PingException

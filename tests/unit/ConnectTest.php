@@ -19,11 +19,13 @@ use Fei\Service\Connect\Client\Config\Config;
  */
 class ConnectTest extends TestCase
 {
+    use \LegacyAttributeAssertions;
+
     public function testIsConfigConsistentAccessors()
     {
         $connect = $this->getMockBuilder(Connect::class)
             ->disableOriginalConstructor()
-            ->setMethods([
+            ->onlyMethods([
                 'getSaml',
                 'getUser'
             ])
@@ -46,9 +48,8 @@ class ConnectTest extends TestCase
     {
         $class = $this->getMockBuilder(Connect::class)
             ->disableOriginalConstructor()
-            ->setMethods([
-                'getSaml',
-                'getSource'
+            ->onlyMethods([
+                'getSaml'
             ])
             ->getMock();
 

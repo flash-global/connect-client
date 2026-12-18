@@ -3,10 +3,10 @@
 namespace Fei\Service\Connect\Client\Exception;
 
 use Fei\Service\Connect\Common\Exception\ResponseExceptionInterface;
-use LightSaml\Model\Context\SerializationContext;
+use LightSaml\Context\Model\SerializationContext;
 use LightSaml\Model\Protocol\Status;
 use LightSaml\Model\Protocol\StatusCode;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 use LightSaml\Model\Protocol\Response as SamlResponse;
 
 /**
@@ -27,7 +27,7 @@ class SamlException extends \Exception implements ResponseExceptionInterface
      * @param string     $status
      * @param \Exception $previous
      */
-    public function __construct($status = '', \Exception $previous = null)
+    public function __construct($status = '', ?\Exception $previous = null)
     {
         $this->status = $status;
 

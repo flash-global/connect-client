@@ -3,7 +3,7 @@
 namespace Fei\Service\Connect\Client\Handler;
 
 use Fei\Service\Connect\Client\Connect;
-use Zend\Diactoros\Response\RedirectResponse;
+use Laminas\Diactoros\Response\RedirectResponse;
 
 /**
  * Class SamlLogoutHandler
