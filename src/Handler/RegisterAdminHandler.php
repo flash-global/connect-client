@@ -16,7 +16,7 @@ use Fei\Service\Connect\Common\Message\SignedMessageDecorator;
 use LightSaml\Credential\X509Certificate;
 use LightSaml\Model\Metadata\KeyDescriptor;
 use Psr\Http\Message\ResponseInterface;
-use Zend\Diactoros\ServerRequestFactory;
+use Laminas\Diactoros\ServerRequestFactory;
 
 /**
  * Class RegisterAdminHandler

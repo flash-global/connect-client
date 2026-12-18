@@ -11,9 +11,9 @@ use Fei\Service\Connect\Common\Message\ErrorMessage;
 use Fei\Service\Connect\Common\Message\Http\MessageResponse;
 use Fei\Service\Connect\Common\Message\SignedMessageDecorator;
 use LightSaml\Model\Metadata\KeyDescriptor;
-use Zend\Diactoros\Response;
-use Zend\Diactoros\Response\JsonResponse;
-use Zend\Diactoros\Stream;
+use Laminas\Diactoros\Response;
+use Laminas\Diactoros\Response\JsonResponse;
+use Laminas\Diactoros\Stream;
 
 /**
  * Class MetadataAdminHandler

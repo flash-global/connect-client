@@ -2,3 +2,5 @@
 tests/_output
 example/test
 .idea
+tests/_support/_generated
+composer.lock

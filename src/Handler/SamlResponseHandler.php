@@ -4,7 +4,7 @@ namespace Fei\Service\Connect\Client\Handler;
 
 use Fei\Service\Connect\Client\Connect;
 use Fei\Service\Connect\Client\Exception\SamlException;
-use Zend\Diactoros\Response\RedirectResponse;
+use Laminas\Diactoros\Response\RedirectResponse;
 
 /**
  * Class SamlResponseHandler
