@@ -34,12 +34,10 @@
       "dealerdirect/phpcodesniffer-composer-installer": true
     }
   },
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "require": {
     "php": "^8.4",
-    "fei/connect-common": "dev-migration-php-8.5",
-    "fei/api-client": "dev-migration-php-8.5",
+    "fei/connect-common": "^4.0",
+    "fei/api-client": "^3.0",
     "litesaml/lightsaml": "^6.2",
     "nikic/fast-route": "^1.4",
     "laminas/laminas-diactoros": "^3.10",
