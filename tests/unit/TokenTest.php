@@ -29,6 +29,8 @@ use Psr\SimpleCache\DateInterval;
  */
 class TokenTest extends TestCase
 {
+    use \LegacyAttributeAssertions;
+
     public function testAccessors()
     {
         $this->testOneAccessors('cache', new CacheTest());
@@ -50,7 +52,7 @@ class TokenTest extends TestCase
     }
 
 
-    public function providerValidateHasCache()
+    public static function providerValidateHasCache()
     {
         return [
             ['{"expire_at":"2060-12-12"}', false],
@@ -67,13 +69,13 @@ class TokenTest extends TestCase
             $this->expectException(TokenException::class);
         }
         $cache = $this->getMockBuilder(CacheTest::class)
-            ->setMethods(['get'])
+            ->onlyMethods(['get'])
             ->getMock();
         $cache->expects($this->once())->method('get')
             ->willReturn($cacheValue);
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['buildValidationReturn'])
+            ->onlyMethods(['buildValidationReturn'])
             ->getMock();
         $token->setCache($cache);
 
@@ -89,19 +91,19 @@ class TokenTest extends TestCase
         ]);
 
         $cache = $this->getMockBuilder(CacheTest::class)
-            ->setMethods(['get'])
+            ->onlyMethods(['get'])
             ->getMock();
         $cache->expects($this->once())->method('get')
             ->willReturn(null);
 
         $descriptor = $this->getMockBuilder(ResponseDescriptor::class)
-            ->setMethods(['getBody'])
+            ->onlyMethods(['getBody'])
             ->getMock();
         $descriptor->expects($this->once())->method('getBody')
             ->willReturn($body);
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send'])
+            ->onlyMethods(['send'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willReturn($descriptor);
@@ -122,19 +124,19 @@ class TokenTest extends TestCase
         ]);
 
         $cache = $this->getMockBuilder(CacheTest::class)
-            ->setMethods(['get'])
+            ->onlyMethods(['get'])
             ->getMock();
         $cache->expects($this->once())->method('get')
             ->willReturn(null);
 
         $descriptor = $this->getMockBuilder(ResponseDescriptor::class)
-            ->setMethods(['getBody'])
+            ->onlyMethods(['getBody'])
             ->getMock();
         $descriptor->expects($this->once())->method('getBody')
             ->willReturn($body);
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send', 'buildValidationReturn'])
+            ->onlyMethods(['send', 'buildValidationReturn'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willReturn($descriptor);
@@ -155,19 +157,19 @@ class TokenTest extends TestCase
         ]);
 
         $cache = $this->getMockBuilder(CacheTest::class)
-            ->setMethods(['get'])
+            ->onlyMethods(['get'])
             ->getMock();
         $cache->expects($this->once())->method('get')
             ->willReturn(null);
 
         $descriptor = $this->getMockBuilder(ResponseDescriptor::class)
-            ->setMethods(['getBody'])
+            ->onlyMethods(['getBody'])
             ->getMock();
         $descriptor->expects($this->once())->method('getBody')
             ->willReturn($body);
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send', 'buildValidationReturn'])
+            ->onlyMethods(['send', 'buildValidationReturn'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willReturn($descriptor);
@@ -193,13 +195,13 @@ class TokenTest extends TestCase
     public function testCreate()
     {
         $metadata = $this->getMockBuilder(Metadata::class)
-            ->setMethods(['getServiceProvider'])
+            ->onlyMethods(['getServiceProvider'])
             ->getMock();
         $metadata->expects($this->once())->method('getServiceProvider')
-            ->willReturn((new EntityDescriptor()));
+            ->willReturn((new EntityDescriptor('http://sp.test')));
 
         $saml = $this->getMockBuilder(Saml::class)
-            ->setMethods(['getMetadata'])
+            ->onlyMethods(['getMetadata'])
             ->disableOriginalConstructor()
             ->getMock();
         $saml->expects($this->once())->method('getMetadata')
@@ -207,7 +209,7 @@ class TokenTest extends TestCase
 
         $connect = $this->getMockBuilder(Connect::class)
             ->disableOriginalConstructor()
-            ->setMethods([
+            ->onlyMethods([
                 'getSaml',
                 'getUser'
             ])
@@ -217,19 +219,19 @@ class TokenTest extends TestCase
 
         $body = '{}';
         $tokenizer = $this->getMockBuilder(Tokenizer::class)
-            ->setMethods(['signTokenRequest'])
+            ->onlyMethods(['signTokenRequest'])
             ->getMock();
         $tokenizer->expects($this->once())->method('signTokenRequest')
             ->willReturn(new TokenRequest());
 
         $descriptor = $this->getMockBuilder(ResponseDescriptor::class)
-            ->setMethods(['getBody'])
+            ->onlyMethods(['getBody'])
             ->getMock();
         $descriptor->expects($this->once())->method('getBody')
             ->willReturn($body);
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send'])
+            ->onlyMethods(['send'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willReturn($descriptor);
@@ -241,13 +243,13 @@ class TokenTest extends TestCase
     public function testCreateWithException()
     {
         $metadata = $this->getMockBuilder(Metadata::class)
-            ->setMethods(['getServiceProvider'])
+            ->onlyMethods(['getServiceProvider'])
             ->getMock();
         $metadata->expects($this->once())->method('getServiceProvider')
-            ->willReturn((new EntityDescriptor()));
+            ->willReturn((new EntityDescriptor('http://sp.test')));
 
         $saml = $this->getMockBuilder(Saml::class)
-            ->setMethods(['getMetadata'])
+            ->onlyMethods(['getMetadata'])
             ->disableOriginalConstructor()
             ->getMock();
         $saml->expects($this->once())->method('getMetadata')
@@ -255,7 +257,7 @@ class TokenTest extends TestCase
 
         $connect = $this->getMockBuilder(Connect::class)
             ->disableOriginalConstructor()
-            ->setMethods([
+            ->onlyMethods([
                 'getSaml',
                 'getUser'
             ])
@@ -264,13 +266,13 @@ class TokenTest extends TestCase
         $connect->method('getUser')->willReturn(new User());
 
         $tokenizer = $this->getMockBuilder(Tokenizer::class)
-            ->setMethods(['signTokenRequest'])
+            ->onlyMethods(['signTokenRequest'])
             ->getMock();
         $tokenizer->expects($this->once())->method('signTokenRequest')
             ->willReturn(new TokenRequest());
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send'])
+            ->onlyMethods(['send'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willThrowException(new \Exception('', 0));
@@ -284,13 +286,13 @@ class TokenTest extends TestCase
     public function testCreateWithBadResponseException()
     {
         $metadata = $this->getMockBuilder(Metadata::class)
-            ->setMethods(['getServiceProvider'])
+            ->onlyMethods(['getServiceProvider'])
             ->getMock();
         $metadata->expects($this->once())->method('getServiceProvider')
-            ->willReturn((new EntityDescriptor()));
+            ->willReturn((new EntityDescriptor('http://sp.test')));
 
         $saml = $this->getMockBuilder(Saml::class)
-            ->setMethods(['getMetadata'])
+            ->onlyMethods(['getMetadata'])
             ->disableOriginalConstructor()
             ->getMock();
         $saml->expects($this->once())->method('getMetadata')
@@ -298,7 +300,7 @@ class TokenTest extends TestCase
 
         $connect = $this->getMockBuilder(Connect::class)
             ->disableOriginalConstructor()
-            ->setMethods([
+            ->onlyMethods([
                 'getSaml',
                 'getUser'
             ])
@@ -307,13 +309,13 @@ class TokenTest extends TestCase
         $connect->method('getUser')->willReturn(new User());
 
         $tokenizer = $this->getMockBuilder(Tokenizer::class)
-            ->setMethods(['signTokenRequest'])
+            ->onlyMethods(['signTokenRequest'])
             ->getMock();
         $tokenizer->expects($this->once())->method('signTokenRequest')
             ->willReturn(new TokenRequest());
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send'])
+            ->onlyMethods(['send'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willThrowException(
@@ -340,7 +342,7 @@ class TokenTest extends TestCase
         $privateKey  = (new RsaKeyGen())->createPrivateKey();
 
         $tokenizer = $this->getMockBuilder(Tokenizer::class)
-            ->setMethods(['signTokenRequest', 'createApplicationTokenRequest'])
+            ->onlyMethods(['signTokenRequest', 'createApplicationTokenRequest'])
             ->getMock();
         $tokenizer->expects($this->once())->method('createApplicationTokenRequest')
             ->willReturn(new TokenRequest());
@@ -348,13 +350,13 @@ class TokenTest extends TestCase
             ->willReturn(new TokenRequest());
 
         $descriptor = $this->getMockBuilder(ResponseDescriptor::class)
-            ->setMethods(['getBody'])
+            ->onlyMethods(['getBody'])
             ->getMock();
         $descriptor->expects($this->once())->method('getBody')
             ->willReturn($body);
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send'])
+            ->onlyMethods(['send'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willReturn($descriptor);
@@ -369,7 +371,7 @@ class TokenTest extends TestCase
         $privateKey  = (new RsaKeyGen())->createPrivateKey();
 
         $tokenizer = $this->getMockBuilder(Tokenizer::class)
-            ->setMethods(['signTokenRequest', 'createApplicationTokenRequest'])
+            ->onlyMethods(['signTokenRequest', 'createApplicationTokenRequest'])
             ->getMock();
         $tokenizer->expects($this->once())->method('createApplicationTokenRequest')
             ->willReturn(new TokenRequest());
@@ -377,7 +379,7 @@ class TokenTest extends TestCase
             ->willReturn(new TokenRequest());
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send'])
+            ->onlyMethods(['send'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willThrowException(new \Exception('', 0));
@@ -393,7 +395,7 @@ class TokenTest extends TestCase
         $privateKey  = (new RsaKeyGen())->createPrivateKey();
 
         $tokenizer = $this->getMockBuilder(Tokenizer::class)
-            ->setMethods(['signTokenRequest', 'createApplicationTokenRequest'])
+            ->onlyMethods(['signTokenRequest', 'createApplicationTokenRequest'])
             ->getMock();
         $tokenizer->expects($this->once())->method('createApplicationTokenRequest')
             ->willReturn(new TokenRequest());
@@ -401,7 +403,7 @@ class TokenTest extends TestCase
             ->willReturn(new TokenRequest());
 
         $token = $this->getMockBuilder(Token::class)
-            ->setMethods(['send'])
+            ->onlyMethods(['send'])
             ->getMock();
         $token->expects($this->once())->method('send')
             ->willThrowException(
@@ -435,44 +437,44 @@ class TokenTest extends TestCase
 
 class CacheTest implements CacheInterface
 {
-    public function get($key, $default = null)
+    public function get($key, $default = null): mixed
     {
-        // TODO: Implement get() method.
+        return $default;
     }
 
-    public function set($key, $value, $ttl = null)
+    public function set($key, $value, $ttl = null): bool
     {
-        // TODO: Implement set() method.
+        return true;
     }
 
-    public function delete($key)
+    public function delete($key): bool
     {
-        // TODO: Implement delete() method.
+        return true;
     }
 
-    public function clear()
+    public function clear(): bool
     {
-        // TODO: Implement clear() method.
+        return true;
     }
 
-    public function getMultiple($keys, $default = null)
+    public function getMultiple($keys, $default = null): iterable
     {
-        // TODO: Implement getMultiple() method.
+        return [];
     }
 
-    public function setMultiple($values, $ttl = null)
+    public function setMultiple($values, $ttl = null): bool
     {
-        // TODO: Implement setMultiple() method.
+        return true;
     }
 
-    public function deleteMultiple($keys)
+    public function deleteMultiple($keys): bool
     {
-        // TODO: Implement deleteMultiple() method.
+        return true;
     }
 
-    public function has($key)
+    public function has($key): bool
     {
-        // TODO: Implement has() method.
+        return false;
     }
 
 }

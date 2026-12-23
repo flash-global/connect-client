@@ -1,0 +1,12 @@
+language: php
+
+# Lowest supported PHP version and the migration target.
+php:
+  - 8.4
+  - 8.5
+
+import:
+  - source: flash-global/travis-public:common.yml@master
+    mode: deep_merge_append
+  - source: flash-global/travis-public:php/common.yml@master
+    mode: deep_merge_append

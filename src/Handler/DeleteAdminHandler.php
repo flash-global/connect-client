@@ -3,7 +3,7 @@
 namespace Fei\Service\Connect\Client\Handler;
 
 use Fei\Service\Connect\Client\Connect;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 /**
  * Class DeleteAdminHandler

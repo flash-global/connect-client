@@ -11,7 +11,7 @@ use Fei\Service\Connect\Client\Exception\UserAdminException;
 use Fei\Service\Connect\Common\Entity\User;
 use Fei\Service\Connect\Common\Exception\ValidatorException;
 use GrumPHP\Util\Str;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\BadResponseException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
@@ -46,11 +46,11 @@ class UserAdminTest extends TestCase
      */
     protected $instance;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
-        $this->instance = $this->getMockBuilder(UserAdmin::class)->setMethods(['send'])->getMock();
+        $this->instance = $this->getMockBuilder(UserAdmin::class)->onlyMethods(['send'])->getMock();
         $this->instance->setUsername($this->username);
         $this->instance->setPassword($this->password);
         $this->instance->setBaseUrl($this->baseUrl);
@@ -176,7 +176,7 @@ class UserAdminTest extends TestCase
                         ->willReturn(500)
         ;
 
-        $requestException = new RequestException("Error 1", $psrRequestMock, $psrResponseMock);
+        $requestException = new BadResponseException("Error 1", $psrRequestMock, $psrResponseMock);
         $apiClientException = new ApiClientException("Error  2", 0, $requestException);
         $userAdminException = new UserAdminException("Error 1", 500, $requestException);
 
@@ -227,7 +227,7 @@ class UserAdminTest extends TestCase
             ->willReturn(json_encode(['errors' => $errors]))
         ;
 
-        $requestException = new RequestException("Error 1", $psrRequestMock, $psrResponseMock);
+        $requestException = new BadResponseException("Error 1", $psrRequestMock, $psrResponseMock);
         $apiClientException = new ApiClientException("Error  2", 0, $requestException);
         $validationException = (new ValidatorException("Error 1", 400, $requestException))->setErrors($errors);
 
@@ -356,7 +356,7 @@ class UserAdminTest extends TestCase
                         ->willReturn(500)
         ;
 
-        $requestException = new RequestException("Error 1", $psrRequestMock, $psrResponseMock);
+        $requestException = new BadResponseException("Error 1", $psrRequestMock, $psrResponseMock);
         $apiClientException = new ApiClientException("Error  2", 0, $requestException);
         $userAdminException = new UserAdminException("Error 1", 500, $requestException);
 
@@ -408,7 +408,7 @@ class UserAdminTest extends TestCase
                       ->willReturn(json_encode(['errors' => $errors]))
         ;
 
-        $requestException = new RequestException("Error 1", $psrRequestMock, $psrResponseMock);
+        $requestException = new BadResponseException("Error 1", $psrRequestMock, $psrResponseMock);
         $apiClientException = new ApiClientException("Error  2", 0, $requestException);
         $validationException = (new ValidatorException("Error 1", 400, $requestException))->setErrors($errors);
 
@@ -495,7 +495,7 @@ class UserAdminTest extends TestCase
                         ->method('getStatusCode')
                         ->willReturn(500);
 
-        $requestException = new RequestException("Error 1", $psrRequestMock, $psrResponseMock);
+        $requestException = new BadResponseException("Error 1", $psrRequestMock, $psrResponseMock);
         $apiClientException = new ApiClientException("Error  2", 0, $requestException);
         $userAdminException = new UserAdminException("Error 1", 500, $requestException);
 
@@ -580,7 +580,7 @@ class UserAdminTest extends TestCase
             ->method('getStatusCode')
             ->willReturn(500);
 
-        $requestException = new RequestException("Error 1", $psrRequestMock, $psrResponseMock);
+        $requestException = new BadResponseException("Error 1", $psrRequestMock, $psrResponseMock);
         $apiClientException = new ApiClientException("Error  2", 0, $requestException);
         $userAdminException = new UserAdminException("Error 1", 500, $requestException);
 
@@ -617,7 +617,7 @@ class UserAdminTest extends TestCase
             ->method('getStatusCode')
             ->willReturn(404);
 
-        $requestException = new RequestException("Error 1", $psrRequestMock, $psrResponseMock);
+        $requestException = new BadResponseException("Error 1", $psrRequestMock, $psrResponseMock);
         $apiClientException = new ApiClientException("Error  2", 0, $requestException);
         $userAdminException = new UserAdminException("Error 1", 404, $requestException);
 
@@ -799,7 +799,6 @@ JSON
         $requestDescriptor = new RequestDescriptor();
 
         $reflection = new ReflectionMethod(UserAdmin::class, 'addAuthorization');
-        $reflection->setAccessible(true);
         $reflection->invoke($this->instance, $requestDescriptor);
 
         $this->assertEquals('Basic ' . base64_encode($this->username . ":" . $this->password), $requestDescriptor->getHeader('Authorization'));
@@ -811,7 +810,6 @@ JSON
         $this->instance->setUsername('');
 
         $reflection = new ReflectionMethod(UserAdmin::class, 'addAuthorization');
-        $reflection->setAccessible(true);
         $reflection->invoke($this->instance, $requestDescriptor);
 
         $this->assertArrayNotHasKey('Authorization', $requestDescriptor->getHeaders());

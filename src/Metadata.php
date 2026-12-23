@@ -2,7 +2,7 @@
 
 namespace Fei\Service\Connect\Client;
 
-use LightSaml\Model\Context\DeserializationContext;
+use LightSaml\Context\Model\DeserializationContext;
 use LightSaml\Model\Metadata\EntityDescriptor;
 
 /**

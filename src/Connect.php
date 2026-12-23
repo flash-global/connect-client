@@ -18,7 +18,7 @@ use Fei\Service\Connect\Common\Entity\Attribution;
 use Fei\Service\Connect\Common\Entity\User;
 use Fei\Service\Connect\Common\Exception\ResponseExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
-use Zend\Diactoros\Response;
+use Laminas\HttpHandlerRunner\Emitter\SapiEmitter;
 
 /**
  * Class Connect
@@ -420,7 +420,7 @@ class Connect
         }
 
         if ($this->getResponse()) {
-            (new Response\SapiEmitter())->emit($this->getResponse());
+            (new SapiEmitter())->emit($this->getResponse());
             exit();
         }
     }

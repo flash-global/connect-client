@@ -4,9 +4,12 @@ namespace Fei\Service\Connect\Client;
 
 use Fei\Service\Connect\Client\Exception\SamlException;
 use Fei\Service\Connect\Client\Exception\SecurityException;
+use Fei\Service\Connect\Client\Saml\Rsa15HttpPostBinding;
 use Fei\Service\Connect\Common\Entity\User;
 use LightSaml\Binding\BindingFactory;
+use LightSaml\Binding\HttpPostBinding;
 use LightSaml\ClaimTypes;
+use LightSaml\Context\Model\DeserializationContext;
 use LightSaml\Context\Profile\MessageContext;
 use LightSaml\Credential\KeyHelper;
 use LightSaml\Helper;
@@ -14,7 +17,6 @@ use LightSaml\Model\Assertion\Assertion;
 use LightSaml\Model\Assertion\EncryptedAssertionReader;
 use LightSaml\Model\Assertion\Issuer;
 use LightSaml\Model\Assertion\NameID;
-use LightSaml\Model\Context\DeserializationContext;
 use LightSaml\Model\Metadata\KeyDescriptor;
 use LightSaml\Model\Protocol\AuthnRequest;
 use LightSaml\Model\Protocol\LogoutRequest;
@@ -27,10 +29,13 @@ use LightSaml\Model\XmlDSig\AbstractSignatureReader;
 use LightSaml\Model\XmlDSig\Signature;
 use LightSaml\Model\XmlDSig\SignatureWriter;
 use LightSaml\SamlConstants;
+use RobRichards\XMLSecLibs\XMLSecurityDSig;
 use RobRichards\XMLSecLibs\XMLSecurityKey;
-use Symfony\Component\HttpFoundation\Request;
-use Zend\Diactoros\Response\HtmlResponse;
-use Zend\Diactoros\Response\RedirectResponse;
+use Laminas\Diactoros\Response\HtmlResponse;
+use Laminas\Diactoros\Response\RedirectResponse;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\ServerRequestFactory;
+use Laminas\Diactoros\StreamFactory;
 
 /**
  * Class Saml
@@ -188,7 +193,9 @@ class Saml
                         ->getFirstSpSsoDescriptor()
                         ->getFirstKeyDescriptor(KeyDescriptor::USE_SIGNING)
                         ->getCertificate(),
-                    KeyHelper::createPrivateKey($this->getPrivateKey(), '')
+                    // Same algorithms as with lightsaml 1.x (RSA-SHA1 signature, SHA-1 digest)
+                    KeyHelper::createPrivateKey($this->getPrivateKey(), '', false, XMLSecurityKey::RSA_SHA1),
+                    XMLSecurityDSig::SHA1
                 )
             );
         }
@@ -291,7 +298,7 @@ class Saml
      *
      * @return RedirectResponse
      */
-    public function getHttpRedirectBindingResponse(AuthnRequest $request = null)
+    public function getHttpRedirectBindingResponse(?AuthnRequest $request = null)
     {
         if (is_null($request)) {
             $request = $this->buildAuthnRequest();
@@ -300,9 +307,10 @@ class Saml
         $context = new MessageContext();
         $context->setMessage($request);
 
-        $binding = (new BindingFactory())->create(SamlConstants::BINDING_SAML2_HTTP_REDIRECT);
+        $binding = (new BindingFactory(null, new ResponseFactory()))
+            ->create(SamlConstants::BINDING_SAML2_HTTP_REDIRECT);
 
-        return new RedirectResponse($binding->send($context)->getTargetUrl());
+        return new RedirectResponse($binding->send($context)->getHeaderLine('Location'));
     }
 
     /**
@@ -314,7 +322,7 @@ class Saml
      */
     public function getHttpPostBindingResponse(SamlMessage $message)
     {
-        $bindingFactory = new BindingFactory();
+        $bindingFactory = new BindingFactory(null, new ResponseFactory(), new StreamFactory());
         $postBinding = $bindingFactory->create(SamlConstants::BINDING_SAML2_HTTP_POST);
 
         $messageContext = new MessageContext();
@@ -322,7 +330,7 @@ class Saml
 
         $httpResponse = $postBinding->send($messageContext);
 
-        return new HtmlResponse($httpResponse->getContent());
+        return new HtmlResponse((string) $httpResponse->getBody());
     }
 
     /**
@@ -340,7 +348,9 @@ class Saml
                     ->getFirstSpSsoDescriptor()
                     ->getFirstKeyDescriptor(KeyDescriptor::USE_SIGNING)
                     ->getCertificate(),
-                KeyHelper::createPrivateKey($this->getPrivateKey(), '')
+                // Same algorithms as with lightsaml 1.x (RSA-SHA1 signature, SHA-1 digest)
+                KeyHelper::createPrivateKey($this->getPrivateKey(), '', false, XMLSecurityKey::RSA_SHA1),
+                XMLSecurityDSig::SHA1
             )
         );
     }
@@ -567,12 +577,17 @@ class Saml
             $_POST = $this->retrievePostWithInputStream();
         }
 
-        $request = Request::createFromGlobals();
+        $request = ServerRequestFactory::fromGlobals();
 
         try {
             $binding = (new BindingFactory())->getBindingByRequest($request);
         } catch (\Exception $e) {
             return null;
+        }
+
+        if ($binding instanceof HttpPostBinding) {
+            // The Identity Provider encrypts assertions with the RSA 1.5 key transport that litesaml refuses
+            $binding = new Rsa15HttpPostBinding();
         }
 
         $context = new MessageContext();

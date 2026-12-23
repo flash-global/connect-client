@@ -9,6 +9,7 @@ use Fei\ApiClient\RequestDescriptor;
 use Fei\Service\Connect\Client\Exception\UserAdminException;
 use Fei\Service\Connect\Common\Entity\User;
 use Fei\Service\Connect\Common\Exception\ValidatorException;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
@@ -259,7 +260,10 @@ class UserAdmin extends AbstractApiClient implements UserAdminInterface
         if (!$exception->getPrevious()) {
             return new UserAdminException($exception->getMessage(), $exception->getCode(), $exception);
         }
-        if (!($exception->getPrevious() instanceof RequestException)) {
+        // Since Guzzle 7 a ConnectException is not a RequestException anymore
+        if (!($exception->getPrevious() instanceof RequestException)
+            && !($exception->getPrevious() instanceof ConnectException)
+        ) {
             return new UserAdminException($exception->getMessage(), $exception->getCode(), $exception->getPrevious());
         }
 
@@ -269,7 +273,8 @@ class UserAdmin extends AbstractApiClient implements UserAdminInterface
             return new UserAdminException($exception->getMessage(), $exception->getCode(), $exception);
         }
 
-        $response = $exception->getResponse();
+        // Guzzle 8: only response exceptions carry a response
+        $response = method_exists($exception, 'getResponse') ? $exception->getResponse() : null;
         $exception = new ValidatorException($exception->getMessage(), $exception->getCode(), $exception);
 
         if (!($response instanceof ResponseInterface)) {
